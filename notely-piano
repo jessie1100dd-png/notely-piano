@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notely Piano - Free Piano Lessons & Sheet Music</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card-bg: #151c28;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-glow: rgba(79, 70, 229, 0.4);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --key-white: #ffffff;
+      --key-white-active: #e2e8f0;
+      --key-black: #1e293b;
+      --key-black-active: #0f172a;
+      --highlight: #22c55e;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .badge-free {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      max-width: 1500px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Sidebar / Catalog */
+    .sidebar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      height: fit-content;
+    }
+
+    .search-box {
+      width: 100%;
+      background: rgba(15, 20, 28, 0.9);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      background: rgba(15, 20, 28, 0.7);
+      padding: 0.3rem;
+      border-radius: 8px;
+    }
+
+    .tab-btn {
+      flex: 1 1 30%;
+      padding: 0.4rem 0.3rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 5px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tab-btn.special-tab {
+      background: rgba(79, 70, 229, 0.2);
+      color: #a5b4fc;
+      border: 1px solid rgba(79, 70, 229, 0.4);
+    }
+
+    .tab-btn.special-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .song-card {
+      padding: 0.75rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .song-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border);
+    }
+
+    .song-card.selected {
+      background: rgba(79, 70, 229, 0.15);
+      border-color: var(--accent);
+    }
+
+    .song-meta h4 {
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .song-meta p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .tag-container {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .tag-diff {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .diff-lesson { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .diff-easy { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .diff-medium { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .diff-hard { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .tag-category {
+      font-size: 0.62rem;
+      background: rgba(147, 51, 234, 0.2);
+      color: #c084fc;
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      font-weight: 600;
+    }
+
+    /* Studio / Sheet Music Area */
+    .studio {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .sheet-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.2s;
+    }
+
+    button.btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button.btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Teacher's Tip Box for Beginners */
+    .teacher-box {
+      background: rgba(79, 70, 229, 0.1);
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .teacher-box strong {
+      color: #a5b4fc;
+    }
+
+    .notation-container {
+      background: #fafaf9;
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      border: 1px solid #d6d3d1;
+    }
+
+    canvas#sheetCanvas {
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Piano Layout */
+    .piano-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .piano-wrapper {
+      position: relative;
+      height: 220px;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .piano {
+      position: relative;
+      display: flex;
+      height: 200px;
+    }
+
+    .white-key {
+      width: 48px;
+      height: 100%;
+      background: var(--key-white);
+      border: 1px solid #94a3b8;
+      border-radius: 0 0 6px 6px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 0.6rem;
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 600;
+      z-index: 1;
+      transition: background 0.08s, transform 0.08s;
+    }
+
+    .white-key.active, .white-key:active {
+      background: var(--key-white-active);
+      transform: translateY(2px);
+    }
+
+    .white-key.suggested {
+      background: #bbf7d0 !important;
+      border-color: #22c55e;
+      color: #15803d;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.6);
+    }
+
+    .black-key {
+      width: 30px;
+      height: 120px;
+      background: var(--key-black);
+      border-radius: 0 0 4px 4px;
+      position: absolute;
+      z-index: 2;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 0.5rem;
+      color: #94a3b8;
+      font-size: 0.7rem;
+      font-weight: 500;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+      transition: background 0.08s, transform 0.08s;
+    }
+
+    .black-key.active, .black-key:active {
+      background: var(--key-black-active);
+      transform: translateY(2px);
+    }
+
+    .black-key.suggested {
+      background: #15803d !important;
+      color: #bbf7d0;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+    }
+
+    .key-hint {
+      font-size: 0.65rem;
+      opacity: 0.6;
+      margin-top: 2px;
+    }
+
+    .practice-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .feedback-banner {
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    /* Modal / Importer */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 500px;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal textarea {
+      width: 100%;
+      height: 90px;
+      background: rgba(15, 20, 28, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #fff;
+      padding: 0.6rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+      Notely<span>Piano</span>
+      <span class="badge-free">100% Free</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-primary" id="btnOpenImporter">
+        + Load Any Song (Custom / MIDI)
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Search & Catalog -->
+    <aside class="sidebar">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-size: 1.05rem;">Learning & Songs</h2>
+        <span style="font-size: 0.75rem; color: var(--text-muted);" id="songCountDisplay">21 items</span>
+      </div>
+
+      <input type="text" class="search-box" id="searchInput" placeholder="Search lessons, songs, artists..." />
+
+      <div class="tabs">
+        <button class="tab-btn special-tab active" data-filter="academy">🎓 Academy</button>
+        <button class="tab-btn" data-filter="all">All Songs</button>
+        <button class="tab-btn" data-filter="hits">2026 Hits</button>
+        <button class="tab-btn" data-filter="pop">Pop/Rock</button>
+        <button class="tab-btn" data-filter="soundtrack">OST</button>
+        <button class="tab-btn" data-filter="classical">Classical</button>
+      </div>
+
+      <div class="song-list" id="songList"></div>
+    </aside>
+
+    <!-- Right Column: Interactive Studio & Keyboard -->
+    <section class="studio">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div>
+            <h2 id="currentSongTitle" style="font-size: 1.3rem;">Lesson 1: Finding Middle C</h2>
+            <p id="currentSongSubtitle" style="font-size: 0.85rem; color: var(--text-muted);">Beginner Academy • Level: Beginner</p>
+          </div>
+          <div class="controls">
+            <button class="btn-primary" id="btnPlayDemo">
+              <span id="playIcon">▶</span> Play Demo
+            </button>
+            <button class="btn-secondary" id="btnPracticeMode">
+              Practice Mode: <strong id="practiceStatus" style="color: #4ade80; margin-left: 4px;">ON</strong>
+            </button>
+          </div>
+        </div>
+
+        <!-- Beginner Tip Callout -->
+        <div class="teacher-box" id="teacherBox">
+          <div>💡</div>
+          <div id="teacherTipText">
+            <strong>Lesson Tip:</strong> Look at the two black keys in the center of the keyboard. The white key directly to the left is <strong>Middle C (C4)</strong>! Press it 4 times with your Right Thumb (Finger 1).
+          </div>
+        </div>
+
+        <!-- Sheet Music Canvas -->
+        <div class="notation-container">
+          <canvas id="sheetCanvas" width="850" height="180"></canvas>
+        </div>
+
+        <div class="practice-info">
+          <div>Next Note: <strong id="targetNoteDisplay" style="color: #fff; font-size: 1.1rem;">C4</strong></div>
+          <div class="feedback-banner" id="feedbackBanner">Press the highlighted key on your piano or keyboard!</div>
+          <div>Progress: <span id="progressDisplay">0 / 4</span></div>
+        </div>
+      </div>
+
+      <!-- Piano Keyboard -->
+      <div class="piano-container">
+        <div class="piano-wrapper">
+          <div class="piano" id="pianoKeyboard"></div>
+        </div>
+        <p style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted);">
+          Play with your mouse or computer keys: <strong>A, S, D, F, G, H, J, K</strong> (White) and <strong>W, E, T, Y, U, O, P</strong> (Black).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Universal Song Importer Modal -->
+  <div class="modal-backdrop" id="importerModal">
+    <div class="modal">
+      <h3 style="font-size: 1.15rem;">Load Any Song or Sheet Music</h3>
+      <p style="font-size: 0.8rem; color: var(--text-muted);">
+        Import any song into Notely Piano. Type or paste note names, or load standard note sequences.
+      </p>
+
+      <div>
+        <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Song Title & Artist:</label>
+        <input type="text" id="importTitle" class="search-box" placeholder="e.g. Bohemian Rhapsody - Queen" style="margin-bottom: 8px;" />
+        
+        <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Notes Sequence (space separated):</label>
+        <textarea id="importNotes" placeholder="e.g. C4 D4 E4 G4 G4 F4 E4 D4 C4 E4 G4 A4"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button class="btn-secondary" id="btnCloseModal">Cancel</button>
+        <button class="btn-primary" id="btnSaveCustomSong">Add & Play Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Web Audio Synth Engine ---
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    const NOTE_FREQS = {
+      "C4": 261.63, "C#4": 277.18, "D4": 293.66, "D#4": 311.13, "E4": 329.63,
+      "F4": 349.23, "F#4": 369.99, "G4": 392.00, "G#4": 415.30, "A4": 440.00,
+      "A#4": 466.16, "B4": 493.88, "C5": 523.25, "C#5": 554.37, "D5": 587.33,
+      "D#5": 622.25, "E5": 659.25, "F5": 698.46, "G5": 783.99, "A5": 880.00
+    };
+
+    function playNote(freq, duration = 0.8) {
+      initAudio();
+      if (!freq) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // --- Song Library & Beginner Academy Lessons ---
+    const songs = [
+      // 🎓 BEGINNER ACADEMY LESSONS
+      {
+        id: "lesson-1",
+        title: "Lesson 1: Finding Middle C",
+        composer: "Beginner Academy",
+        difficulty: "lesson",
+        category: "academy",
+        tip: "Look at the two black keys in the center of the keyboard. The white key directly to the left is <strong>Middle C (C4)</strong>! Press it 4 times with your Right Thumb (Finger 1).",
+        notes: [
+          { note: "C4", duration: 1 }, { note: "C4", duration: 1 }, { note: "C4", duration: 1 }, { note: "C4", duration: 1.5 }
+        ]
+      },
+      {
+        id: "lesson-2",
+        title: "Lesson 2: The 5-Finger Pattern",
+        composer: "Beginner Academy",
+        difficulty: "lesson",
+        category: "academy",
+        tip: "Place 5 fingers on 5 white keys: Thumb on C4, Index on D4, Middle on E4, Ring on F4, Pinky on G4. Play up and down smoothly!",
+        notes: [
+          { note: "C4", duration: 0.9 }, { note: "D4", duration: 0.9 }, { note: "E4", duration: 0.9 }, { note: "F4", duration: 0.9 },
+          { note: "G4", duration: 1.2 }, { note: "F4", duration: 0.9 }, { note: "E4", duration: 0.9 }, { note: "D4", duration: 0.9 }, { note: "C4", duration: 2 }
+        ]
+      },
+      {
+        id: "lesson-3",
+        title: "Lesson 3: Reading Staff Lines (E-G-B)",
+        composer: "Beginner Academy",
+        difficulty: "lesson",
+        category: "academy",
+        tip: "On the treble staff, the bottom line is E, the second line is G, and the middle line is B (Every Good Boy). Play these three landmark notes!",
+        notes: [
+          { note: "E4", duration: 1 }, { note: "E4", duration: 1 }, { note: "G4", duration: 1 }, { note: "G4", duration: 1 },
+          { note: "B4", duration: 1 }, { note: "B4", duration: 1 }, { note: "G4", duration: 1 }, { note: "E4", duration: 2 }
+        ]
+      },
+      {
+        id: "lesson-4",
+        title: "Lesson 4: Black Keys & Sharps (♯)",
+        composer: "Beginner Academy",
+        difficulty: "lesson",
+        category: "academy",
+        tip: "A Sharp (♯) means playing the key directly to the right. C# is the black key right above C. D# is the black key above D.",
+        notes: [
+          { note: "C4", duration: 1 }, { note: "C#4", duration: 1 }, { note: "D4", duration: 1 }, { note: "D#4", duration: 1 },
+          { note: "E4", duration: 1.5 }, { note: "D#4", duration: 1 }, { note: "C#4", duration: 1 }, { note: "C4", duration: 2 }
+        ]
+      },
+      {
+        id: "lesson-5",
+        title: "Lesson 5: First Melody (Hot Cross Buns)",
+        composer: "Traditional",
+        difficulty: "lesson",
+        category: "academy",
+        tip: "Use 3 fingers: Finger 3 on E, Finger 2 on D, Finger 1 on C. Congratulations on playing your first complete song!",
+        notes: [
+          { note: "E4", duration: 1 }, { note: "D4", duration: 1 }, { note: "C4", duration: 2 },
+          { note: "E4", duration: 1 }, { note: "D4", duration: 1 }, { note: "C4", duration: 2 },
+          { note: "C4", duration: 0.6 }, { note: "C4", duration: 0.6 }, { note: "C4", duration: 0.6 }, { note: "C4", duration: 0.6 },
+          { note: "D4", duration: 0.6 }, { note: "D4", duration: 0.6 }, { note: "D4", duration: 0.6 }, { note: "D4", duration: 0.6 },
+          { note: "E4", duration: 1 }, { note: "D4", duration: 1 }, { note: "C4", duration: 2 }
+        ]
+      },
+
+      // 2026 Hits
+      {
+        id: "die-with-a-smile",
+        title: "Die With a Smile",
+        composer: "Lady Gaga & Bruno Mars",
+        difficulty: "easy",
+        category: "hits",
+        tip: "A beautiful slow ballad melody. Take your time and keep your fingers relaxed.",
+        notes: [
+          { note: "G4", duration: 1 }, { note: "G4", duration: 1 }, { note: "E4", duration: 1 },
+          { note: "D4", duration: 1 }, { note: "C4", duration: 1.5 }, { note: "E4", duration: 0.8 },
+          { note: "G4", duration: 1 }, { note: "A4", duration: 1 }, { note: "G4", duration: 1.2 },
+          { note: "E4", duration: 0.8 }, { note: "D4", duration: 1 }, { note: "C4", duration: 2 }
+        ]
+      },
+      {
+        id: "birds-of-a-feather",
+        title: "Birds of a Feather",
+        composer: "Billie Eilish",
+        difficulty: "medium",
+        category: "hits",
+        tip: "Focus on the smooth transition between the lower notes (E4, G4) and the top note (B4).",
+        notes: [
+          { note: "E4", duration: 0.8 }, { note: "G4", duration: 0.8 }, { note: "A4", duration: 0.8 },
+          { note: "B4", duration: 1.2 }, { note: "A4", duration: 0.8 }, { note: "G4", duration: 0.8 },
+          { note: "E4", duration: 1 }, { note: "D4", duration: 0.8 }, { note: "E4", duration: 0.8 },
+          { note: "G4", duration: 1 }, { note: "A4", duration: 1 }, { note: "G4", duration: 2 }
+        ]
+      },
+      {
+        id: "espresso",
+        title: "Espresso",
+        composer: "Sabrina Carpenter",
+        difficulty: "medium",
+        category: "hits",
+        tip: "A bouncy pop rhythm starting high on C5 and stepping down.",
+        notes: [
+          { note: "C5", duration: 0.6 }, { note: "B4", duration: 0.6 }, { note: "A4", duration: 0.6 },
+          { note: "G4", duration: 0.6 }, { note: "E4", duration: 0.8 }, { note: "G4", duration: 0.8 },
+          { note: "A4", duration: 0.8 }, { note: "C5", duration: 0.6 }, { note: "B4", duration: 0.6 },
+          { note: "A4", duration: 0.8 }, { note: "G4", duration: 1 }, { note: "E4", duration: 1.5 }
+        ]
+      },
+      {
+        id: "golden-hour",
+        title: "Golden Hour (Arpeggio)",
+        composer: "JVKE",
+        difficulty: "hard",
+        category: "hits",
+        tip: "Fast cascading arpeggios! Practice slowly first, then build up speed.",
+        notes: [
+          { note: "C4", duration: 0.4 }, { note: "E4", duration: 0.4 }, { note: "G4", duration: 0.4 },
+          { note: "B4", duration: 0.4 }, { note: "C5", duration: 0.4 }, { note: "E5", duration: 0.6 },
+          { note: "D5", duration: 0.5 }, { note: "B4", duration: 0.5 }, { note: "G4", duration: 0.4 },
+          { note: "E4", duration: 0.4 }, { note: "C4", duration: 0.8 }, { note: "C5", duration: 1.5 }
+        ]
+      },
+      {
+        id: "beautiful-things",
+        title: "Beautiful Things",
+        composer: "Benson Boone",
+        difficulty: "easy",
+        category: "hits",
+        tip: "Ascending melody building up to high C5.",
+        notes: [
+          { note: "C4", duration: 1 }, { note: "E4", duration: 1 }, { note: "G4", duration: 1 },
+          { note: "A4", duration: 1 }, { note: "C5", duration: 1.5 }, { note: "B4", duration: 0.8 },
+          { note: "A4", duration: 1 }, { note: "G4", duration: 1 }, { note: "E4", duration: 1.5 },
+          { note: "D4", duration: 1 }, { note: "C4", duration: 2 }
+        ]
+      },
+
+      // Pop / Rock Classics
+      {
+        id: "viva-la-vida",
+        title: "Viva La Vida",
+        composer: "Coldplay",
+        difficulty: "medium",
+        category: "pop",
+        tip: "Notice the C# notes in this iconic violin/piano theme.",
+        notes: [
+          { note: "C#4", duration: 0.6 }, { note: "C#4", duration: 0.6 }, { note: "E4", duration: 0.8 },
+          { note: "D4", duration: 0.6 }, { note: "C#4", duration: 0.6 }, { note: "B4", duration: 1.2 },
+          { note: "A4", duration: 0.8 }, { note: "B4", duration: 0.8 }, { note: "C#4", duration: 1.5 }
+        ]
+      },
+      {
+        id: "someone-like-you",
+        title: "Someone Like You",
+        composer: "Adele",
+        difficulty: "easy",
+        category: "pop",
+        tip: "Classic rolling arpeggios between A, C#, and E.",
+        notes: [
+          { note: "A4", duration: 0.8 },
