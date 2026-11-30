@@ -568,7 +568,7 @@
       <div>
         <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Song Title & Artist:</label>
         <input type="text" id="importTitle" class="search-box" placeholder="e.g. Bohemian Rhapsody - Queen" style="margin-bottom: 8px;" />
-        
+
         <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Notes Sequence (space separated):</label>
         <textarea id="importNotes" placeholder="e.g. C4 D4 E4 G4 G4 F4 E4 D4 C4 E4 G4 A4"></textarea>
       </div>
@@ -591,15 +591,10 @@
     }
 
     const NOTE_FREQS = {
-      "C3": 130.81, "C#3": 138.59, "D3": 146.83, "D#3": 155.56, "E3": 164.81,
-      "F3": 174.61, "F#3": 185.00, "G3": 196.00, "G#3": 207.65, "A3": 220.00,
-      "A#3": 233.08, "B3": 246.94, 
       "C4": 261.63, "C#4": 277.18, "D4": 293.66, "D#4": 311.13, "E4": 329.63,
       "F4": 349.23, "F#4": 369.99, "G4": 392.00, "G#4": 415.30, "A4": 440.00,
-      "A#4": 466.16, "B4": 493.88,
-      "C5": 523.25, "C#5": 554.37, "D5": 587.33, "D#5": 622.25, "E5": 659.25,
-      "F5": 698.46, "F#5": 739.99, "G5": 783.99, "G#5": 830.61, "A5": 880.00,
-      "A#5": 932.33, "B5": 987.77, "C6": 1046.50
+      "A#4": 466.16, "B4": 493.88, "C5": 523.25, "C#5": 554.37, "D5": 587.33,
+      "D#5": 622.25, "E5": 659.25, "F5": 698.46, "G5": 783.99, "A5": 880.00
     };
 
     function playNote(freq, duration = 0.8) {
@@ -608,7 +603,7 @@
 
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      
+
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
 
@@ -687,118 +682,6 @@
           { note: "E4", duration: 1 }, { note: "D4", duration: 1 }, { note: "C4", duration: 2 }
         ]
       },
-      {
-        id: "lesson-6",
-        title: "Lesson 6: Skipping Notes (3rds & 5ths)",
-        composer: "Beginner Academy",
-        difficulty: "lesson",
-        category: "academy",
-        tip: "Skip one white key between notes to play intervals of a 3rd (C-E, D-F, E-G) and a 5th (C-G).",
-        notes: [
-            { note: "C4", duration: 1 }, { note: "E4", duration: 1 },
-            { note: "D4", duration: 1 }, { note: "F4", duration: 1 },
-            { note: "E4", duration: 1 }, { note: "G4", duration: 1 },
-            { note: "C4", duration: 1 }, { note: "G4", duration: 1 },
-            { note: "C4", duration: 2 }
-        ]
-      },
-      {
-        id: "lesson-7",
-        title: "Lesson 7: Building Major Chords (C, F, G)",
-        composer: "Beginner Academy",
-        difficulty: "lesson",
-        category: "academy",
-        tip: "Play the root, 3rd, and 5th of each major chord cleanly in sequence.",
-        notes: [
-            { note: "C4", duration: 1 }, { note: "E4", duration: 1 }, { note: "G4", duration: 1.5 },
-            { note: "F4", duration: 1 }, { note: "A4", duration: 1 }, { note: "C5", duration: 1.5 },
-            { note: "G4", duration: 1 }, { note: "B4", duration: 1 }, { note: "D5", duration: 1.5 },
-            { note: "C4", duration: 1 }, { note: "E4", duration: 1 }, { note: "G4", duration: 2 }
-        ]
-      },
-      {
-        id: "lesson-8",
-        title: "Lesson 8: Full C Major Scale (Up & Down)",
-        composer: "Intermediate Academy",
-        difficulty: "lesson",
-        category: "academy",
-        tip: "Climb all 8 white keys from Middle C (C4) to High C (C5) and back down smoothly.",
-        notes: [
-            { note: "C4", duration: 1 }, { note: "D4", duration: 1 }, { note: "E4", duration: 1 }, { note: "F4", duration: 1 },
-            { note: "G4", duration: 1 }, { note: "A4", duration: 1 }, { note: "B4", duration: 1 }, { note: "C5", duration: 1.5 },
-            { note: "B4", duration: 1 }, { note: "A4", duration: 1 }, { note: "G4", duration: 1 }, { note: "F4", duration: 1 },
-            { note: "E4", duration: 1 }, { note: "D4", duration: 1 }, { note: "C4", duration: 2 }
-        ]
-      },
-      {
-        id: "lesson-9",
-        title: "Lesson 9: Bass Clef & Left Hand Octave (C3-G3)",
-        composer: "Intermediate Academy",
-        difficulty: "lesson",
-        category: "academy",
-        tip: "Practice using the lower octave (C3 to G3) that gives piano songs their rich bass sound.",
-        notes: [
-            { note: "C3", duration: 1 }, { note: "E3", duration: 1 }, { note: "G3", duration: 1 }, { note: "C4", duration: 1.5 },
-            { note: "G3", duration: 1 }, { note: "E3", duration: 1 }, { note: "C3", duration: 2 }
-        ]
-      },
-      {
-        id: "lesson-10",
-        title: "Lesson 10: A Natural Minor Scale",
-        composer: "Intermediate Academy",
-        difficulty: "lesson",
-        category: "academy",
-        tip: "Notice how starting on A3/A4 using only white keys creates a dramatic minor sound.",
-        notes: [
-            { note: "A3", duration: 1 }, { note: "B3", duration: 1 }, { note: "C4", duration: 1 }, { note: "D4", duration: 1 },
-            { note: "E4", duration: 1 }, { note: "F4", duration: 1 }, { note: "G4", duration: 1 }, { note: "A4", duration: 2 }
-        ]
-      },
-      {
-        id: "song-ode-to-joy",
-        title: "Ode to Joy (Full Theme)",
-        composer: "Ludwig van Beethoven",
-        difficulty: "easy",
-        category: "classical",
-        tip: "Keep a steady rhythm across all 30 notes—this classic uses a 5-finger position around C4–G4.",
-        notes: [
-            { note: "E4", duration: 1 }, { note: "E4", duration: 1 }, { note: "F4", duration: 1 }, { note: "G4", duration: 1 },
-            { note: "G4", duration: 1 }, { note: "F4", duration: 1 }, { note: "E4", duration: 1 }, { note: "D4", duration: 1 },
-            { note: "C4", duration: 1 }, { note: "C4", duration: 1 }, { note: "D4", duration: 1 }, { note: "E4", duration: 1 },
-            { note: "E4", duration: 1.5 }, { note: "D4", duration: 0.5 }, { note: "D4", duration: 2 },
-            { note: "E4", duration: 1 }, { note: "E4", duration: 1 }, { note: "F4", duration: 1 }, { note: "G4", duration: 1 },
-            { note: "G4", duration: 1 }, { note: "F4", duration: 1 }, { note: "E4", duration: 1 }, { note: "D4", duration: 1 },
-            { note: "C4", duration: 1 }, { note: "C4", duration: 1 }, { note: "D4", duration: 1 }, { note: "E4", duration: 1 },
-            { note: "D4", duration: 1.5 }, { note: "C4", duration: 0.5 }, { note: "C4", duration: 2 }
-        ]
-      },
-      {
-        id: "song-fur-elise",
-        title: "Für Elise (Main Motif)",
-        composer: "Ludwig van Beethoven",
-        difficulty: "medium",
-        category: "classical",
-        tip: "Alternate smoothly between E5 and the black key D#5 before dropping down to A4.",
-        notes: [
-            { note: "E5", duration: 0.5 }, { note: "D#5", duration: 0.5 }, { note: "E5", duration: 0.5 }, { note: "D#5", duration: 0.5 },
-            { note: "E5", duration: 0.5 }, { note: "B4", duration: 0.5 }, { note: "D5", duration: 0.5 }, { note: "C5", duration: 0.5 },
-            { note: "A4", duration: 1.5 }, { note: "C4", duration: 0.5 }, { note: "E4", duration: 0.5 }, { note: "A4", duration: 0.5 },
-            { note: "B4", duration: 1.5 }, { note: "E4", duration: 0.5 }, { note: "G#4", duration: 0.5 }, { note: "B4", duration: 0.5 },
-            { note: "C5", duration: 2 }
-        ]
-      },
-      {
-        id: "song-canon-in-d",
-        title: "Canon in D (Melody)",
-        composer: "Johann Pachelbel",
-        difficulty: "medium",
-        category: "classical",
-        tip: "Uses F#4 and C#5 black keys—watch the green highlight carefully!",
-        notes: [
-            { note: "F#5", duration: 1.5 }, { note: "E5", duration: 1.5 }, { note: "D5", duration: 1.5 }, { note: "C#5", duration: 1.5 },
-            { note: "B4", duration: 1.5 }, { note: "A4", duration: 1.5 }, { note: "B4", duration: 1.5 }, { note: "C#5", duration: 1.5 }
-        ]
-    },
 
       // 2026 Hits
       {
@@ -894,6 +777,7 @@
         category: "pop",
         tip: "Classic rolling arpeggios between A, C#, and E.",
         notes: [
+          { note: "A4", duration: 0.8 },
           { note: "A4", duration: 0.8 }, { note: "C#5", duration: 0.8 }, { note: "E5", duration: 0.8 },
           { note: "C#5", duration: 0.8 }, { note: "A4", duration: 0.8 }, { note: "C#5", duration: 0.8 },
           { note: "G#4", duration: 0.8 }, { note: "C#5", duration: 0.8 }, { note: "E5", duration: 1.5 }
@@ -1023,51 +907,30 @@
       }
     ];
 
-    let currentSong = songs;
+    let currentSong = songs[0];
     let noteIndex = 0;
     let isPlayingDemo = false;
     let demoTimeout = null;
+
     // --- Piano Keys Setup ---
     const keys = [
-      { note: "C3", isBlack: false, key: "1" },
-      { note: "C#3", isBlack: true, key: "!", left: 32 },
-      { note: "D3", isBlack: false, key: "2" },
-      { note: "D#3", isBlack: true, key: "@", left: 80 },
-      { note: "E3", isBlack: false, key: "3" },
-      { note: "F3", isBlack: false, key: "4" },
-      { note: "F#3", isBlack: true, key: "$", left: 176 },
-      { note: "G3", isBlack: false, key: "5" },
-      { note: "G#3", isBlack: true, key: "%", left: 224 },
-      { note: "A3", isBlack: false, key: "6" },
-      { note: "A#3", isBlack: true, key: "^", left: 272 },
-      { note: "B3", isBlack: false, key: "7" },
       { note: "C4", isBlack: false, key: "a" },
-      { note: "C#4", isBlack: true, key: "w", left: 368 },
+      { note: "C#4", isBlack: true, key: "w", left: 32 },
       { note: "D4", isBlack: false, key: "s" },
-      { note: "D#4", isBlack: true, key: "e", left: 416 },
+      { note: "D#4", isBlack: true, key: "e", left: 80 },
       { note: "E4", isBlack: false, key: "d" },
-      { note: "F4", isBlack: false, key: "f"},
-      { note: "F#4", isBlack: true, key: "t", left: 512 }, 
-      { note: "G4", isBlack: false, key: "g"},
-      { note: "G#4", isBlack: true, key: "y", left: 560 },
-      { note: "A4", isBlack: false, key: "h"},
-      { note: "A#4", isBlack: true, key: "u", left: 608 },
-      { note: "B4", isBlack: false, key: "j"},
-
-      { note: "C5", isBlack: false, key: "k"},
-      { note: "C#5", isBlack: true, key: "o" , left: 704 },
-      { note: D5", isBlack: false, key: "l"},
-      { note: "D#5", isBlack: true, key: "p", left: 752 },
-      { note: "E5", isBlack: false, key: ";" },
-      { note: "F5, isBlack: false, key: "z"},
-      { note: "F#5", isBlack: true, key: "x", left: 848 },
-      { note: "G5", isBlack: false, key: "c"},
-      { note: "G#5",isBlack: true, key: "v" left: 896 },
-      { note: "A5", isBlack: false, key: "b"},
-      { note: "A#5, isBlack: true, key: "n" left: 944 },
-      { note: "B5", isBlack: false, key: "m"},
-      { note: "C6", isBlack: false, key: ","}
-
+      { note: "F4", isBlack: false, key: "f" },
+      { note: "F#4", isBlack: true, key: "t", left: 176 },
+      { note: "G4", isBlack: false, key: "g" },
+      { note: "G#4", isBlack: true, key: "y", left: 224 },
+      { note: "A4", isBlack: false, key: "h" },
+      { note: "A#4", isBlack: true, key: "u", left: 272 },
+      { note: "B4", isBlack: false, key: "j" },
+      { note: "C5", isBlack: false, key: "k" },
+      { note: "C#5", isBlack: true, key: "o", left: 368 },
+      { note: "D5", isBlack: false, key: "l" },
+      { note: "D#5", isBlack: true, key: "p", left: 416 },
+      { note: "E5", isBlack: false, key: ";" }
     ];
 
     const pianoEl = document.getElementById("pianoKeyboard");
@@ -1343,9 +1206,7 @@
       songs.unshift(newSong);
       currentSong = newSong;
       noteIndex = 0;
-
       modal.style.display = "none";
-      
       renderSongList();
       updateLessonUI();
       drawNotation();
@@ -1356,8 +1217,6 @@
     renderSongList();
     updateLessonUI();
     drawNotation();
-</script>
+  </script>
 </body>
 </html>
-
-      
