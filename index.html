@@ -16,10 +16,10 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #1e293b;
-      --white-w: clamp(20px, 3.2vw, 28px);
-      --black-w: clamp(13px, 2.1vw, 18px);
-      --white-h: clamp(110px, 22vh, 180px);
-      --black-h: clamp(70px, 14vh, 115px);
+      --white-w: 24px;
+      --black-w: 15px;
+      --white-h: 150px;
+      --black-h: 95px;
     }
 
     * {
@@ -42,7 +42,6 @@
       overflow: hidden;
     }
 
-    /* Header */
     header {
       background: var(--panel-bg);
       border-bottom: 1px solid var(--border);
@@ -58,9 +57,8 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      font-size: 1.1rem;
       font-weight: 800;
-      letter-spacing: -0.5px;
     }
     .brand span { color: var(--accent); }
     .badge {
@@ -84,7 +82,7 @@
       border: none;
       border-radius: 6px;
       padding: 0.4rem 0.7rem;
-      font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+      font-size: 0.78rem;
       font-weight: 600;
       transition: all 0.15s ease;
       display: flex;
@@ -97,7 +95,6 @@
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover { background: #334155; }
 
-    /* Main Workspace */
     main {
       flex: 1;
       display: grid;
@@ -106,7 +103,6 @@
       position: relative;
     }
 
-    /* Sidebar / Catalog */
     aside.sidebar {
       background: var(--panel-bg);
       border-right: 1px solid var(--border);
@@ -114,7 +110,6 @@
       flex-direction: column;
       overflow: hidden;
       z-index: 30;
-      transition: transform 0.25s ease;
     }
 
     .sidebar-header {
@@ -142,9 +137,99 @@
       overflow-x: auto;
       padding-bottom: 0.2rem;
     }
-    .category-tabs::-webkit-scrollbar { height: 3px; }
-    .category-tabs::-webkit-scrollbar-thumb { background: #334155; }
 
     .cat-pill {
       background: #1e293b;
-      
+      color: var(--text-muted);
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+    .cat-pill.active { background: var(--accent); color: white; }
+
+    .song-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .song-item {
+      padding: 0.55rem 0.7rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .song-item:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--border); }
+    .song-item.selected { background: rgba(99, 102, 241, 0.18); border-color: var(--accent); }
+    .song-item h5 { font-size: 0.82rem; font-weight: 600; margin-bottom: 0.1rem; }
+    .song-item p { font-size: 0.68rem; color: var(--text-muted); }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      background: #04060a;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .waterfall-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 100%, #111827 0%, #030712 80%);
+      min-height: 120px;
+    }
+
+    canvas#waterfallCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .waterfall-overlay {
+      position: absolute;
+      top: 0.75rem;
+      left: 1rem;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      z-index: 10;
+    }
+    .song-playing-title { font-size: 1.15rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+    .song-playing-meta { font-size: 0.78rem; color: #cbd5e1; }
+
+    .keyboard-viewport {
+      height: var(--white-h);
+      background: #0f172a;
+      border-top: 3px solid #334155;
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+    }
+
+    .keyboard-88 {
+      position: relative;
+      height: 100%;
+      display: flex;
+      width: fit-content;
+      padding: 0 10px;
+    }
+
+    .key-white {
+      width: var(--white-w);
+      height: 100%;
+      background: linear-gradient(to bottom, #edeef0 0%, #ffffff 80%, #e2e8f0 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 0 0 3px 3px;
+      position: r
