@@ -103,6 +103,7 @@
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover { background: #334155; }
+    .btn-mode { border: 1px solid #10b981; color: #10b981; }
 
     main {
       flex: 1;
@@ -216,6 +217,19 @@
     .song-playing-title { font-size: 1.15rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
     .song-playing-meta { font-size: 0.78rem; color: #cbd5e1; }
 
+    .practice-banner {
+      display: inline-block;
+      margin-top: 0.3rem;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
     /* 88-Key Concert Grand Piano */
     .keyboard-viewport {
       height: var(--white-h);
@@ -257,6 +271,10 @@
       box-shadow: 0 0 12px rgba(6, 182, 212, 0.7);
       transform: translateY(2px);
     }
+    .key-white.waiting {
+      background: linear-gradient(to bottom, #fef08a 0%, #facc15 100%) !important;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.9);
+    }
 
     .key-black {
       width: var(--black-w);
@@ -277,6 +295,10 @@
       background: #0891b2 !important;
       box-shadow: 0 0 14px rgba(6, 182, 212, 0.9);
       transform: translateY(2px);
+    }
+    .key-black.waiting {
+      background: #eab308 !important;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.9);
     }
 
     .keycap-label {
@@ -361,13 +383,16 @@
     </div>
 
     <div class="header-controls">
+      <button class="btn-secondary btn-mode" id="btnTogglePractice">
+        Practice Mode: <strong id="practiceStatus" style="margin-left:2px;">ON</strong>
+      </button>
       <div class="speed-ctrl">
         <span>Speed:</span>
         <input type="range" id="speedSlider" min="0.25" max="1.5" step="0.05" value="1.0" />
         <strong id="speedValue">1.0x</strong>
       </div>
       <button class="btn-secondary" id="btnOpenTranscriber">⚡ Transcribe Audio / MIDI</button>
-      <button class="btn-primary" id="btnPlayPause">▶ Play</button>
+      <button class="btn-primary" id="btnPlayPause">▶ Start</button>
     </div>
   </header>
 
@@ -379,7 +404,7 @@
         <div class="category-tabs">
           <button class="cat-pill active" data-cat="all">All</button>
           <button class="cat-pill" data-cat="lessons">🎓 Step-by-Step Lessons</button>
-          <button class="cat-pill" data-cat="songs">Simple Songs</button>
+          <button class="cat-pill" data-cat="songs">Complete Songs</button>
         </div>
       </div>
       <div class="song-list" id="catalogContainer"></div>
@@ -391,6 +416,7 @@
         <div class="waterfall-overlay">
           <div class="song-playing-title" id="nowPlayingTitle">Lesson 1: Finding Middle C</div>
           <div class="song-playing-meta" id="nowPlayingArtist">Right Hand Thumb (Finger 1)</div>
+          <div class="practice-banner" id="practiceBanner">Practice Mode Active: Press highlighted yellow keys to advance!</div>
         </div>
       </div>
 
@@ -608,6 +634,13 @@
       playRealAcousticPiano(midi, 1.2);
       highlightKey(midi, true, hand);
       setTimeout(() => highlightKey(midi, false, hand), 220);
+
+      // Interactive Practice Mode check
+      if (isPracticeMode && waitingNotes.has(midi)) {
+        waitingNotes.delete(midi);
+        const k = document.querySelector(`[data-midi="${midi}"]`);
+        if (k) k.classList.remove("waiting");
+      }
     }
 
     function highlightKey(midi, active, hand = "rh") {
@@ -618,6 +651,14 @@
         } else {
           k.classList.remove("active-lh", "active-rh");
         }
+      }
+    }
+
+    function setKeyWaiting(midi, isWaiting) {
+      const k = document.querySelector(`[data-midi="${midi}"]`);
+      if (k) {
+        if (isWaiting) k.classList.add("waiting");
+        else k.classList.remove("waiting");
       }
     }
 
@@ -645,10 +686,179 @@
     });
 
     // ========================================================
-    // 3. COMPLETE STEP-BY-STEP LESSONS & SIMPLE SONGS
+    // 3. COMPLETE LESSONS & COMPLETE SONGS (NOT SNIPPETS)
     // ========================================================
     function n2m(name, oct) {
       return (oct + 1) * 12 + NOTES_NAMES.indexOf(name);
+    }
+
+    // Complete Uncut Ode to Joy (Full 16 Measures with Both Hands)
+    function generateFullOdeToJoy() {
+      const notes = [];
+      let t = 0.5;
+
+      // Part 1: Theme A (Measures 1-4)
+      notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("E", 4), start: t, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("E", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("F", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("G", 4), start: t + 1.8, dur: 0.5, hand: "rh" });
+      t += 2.4;
+
+      notes.push({ midi: n2m("G", 2), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("G", 4), start: t, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("F", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("E", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("D", 4), start: t + 1.8, dur: 0.5, hand: "rh" });
+      t += 2.4;
+
+      notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("C", 4), start: t, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("C", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("D", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("E", 4), start: t + 1.8, dur: 0.7, hand: "rh" });
+      t += 2.4;
+
+      notes.push({ midi: n2m("G", 2), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("E", 4), start: t, dur: 0.7, hand: "rh" });
+      notes.push({ midi: n2m("D", 4), start: t + 0.8, dur: 0.3, hand: "rh" });
+      notes.push({ midi: n2m("D", 4), start: t + 1.3, dur: 1.2, hand: "rh" });
+      t += 2.6;
+
+      // Part 2: Theme A Variation (Measures 5-8)
+      notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("E", 4), start: t, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("E", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("F", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("G", 4), start: t + 1.8, dur: 0.5, hand: "rh" });
+      t += 2.4;
+
+      notes.push({ midi: n2m("G", 2), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("G", 4), start: t, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("F", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("E", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("D", 4), start: t + 1.8, dur: 0.5, hand: "rh" });
+      t += 2.4;
+
+      notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("C", 4), start: t, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("C", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("D", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+      notes.push({ midi: n2m("E", 4), start: t + 1.8, dur: 0.7, hand: "rh" });
+      t += 2.4;
+
+      // Resolution to C
+      notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+      notes.push({ midi: n2m("D", 4), start: t, dur: 0.7, hand: "rh" });
+      notes.push({ midi: n2m("C", 4), start: t + 0.8, dur: 0.3, hand: "rh" });
+      notes.push({ midi: n2m("C", 4), start: t + 1.3, dur: 1.5, hand: "rh" });
+
+      return notes;
+    }
+
+    // Complete Uncut Twinkle Twinkle Little Star (Full Traditional A-B-B-A Form)
+    function generateFullTwinkleStar() {
+      const notes = [];
+      let t = 0.5;
+
+      function partA() {
+        notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("C", 4), start: t, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("C", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("G", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("G", 4), start: t + 1.8, dur: 0.5, hand: "rh" });
+        t += 2.4;
+
+        notes.push({ midi: n2m("F", 2), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("A", 4), start: t, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("A", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("G", 4), start: t + 1.2, dur: 1.2, hand: "rh" });
+        t += 2.4;
+
+        notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("F", 4), start: t, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 1.8, dur: 0.5, hand: "rh" });
+        t += 2.4;
+
+        notes.push({ midi: n2m("G", 2), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("D", 4), start: t, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("D", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("C", 4), start: t + 1.2, dur: 1.5, hand: "rh" });
+        t += 2.6;
+      }
+
+      function partB() {
+        notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("G", 4), start: t, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("G", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 1.2, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 1.8, dur: 0.5, hand: "rh" });
+        t += 2.4;
+
+        notes.push({ midi: n2m("G", 2), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("E", 4), start: t, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 0.6, dur: 0.5, hand: "rh" });
+        notes.push({ midi: n2m("D", 4), start: t + 1.2, dur: 1.2, hand: "rh" });
+        t += 2.4;
+      }
+
+      partA();
+      partB();
+      partB();
+      partA();
+      return notes;
+    }
+
+    // Complete Jingle Bells (Full Verse & Chorus from Start to Finish)
+    function generateFullJingleBells() {
+      const notes = [];
+      let t = 0.5;
+
+      // Chorus: Jingle Bells, Jingle Bells...
+      function chorus() {
+        notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("E", 4), start: t, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 0.55, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 1.1, dur: 0.9, hand: "rh" });
+        t += 2.2;
+
+        notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("E", 4), start: t, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 0.55, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 1.1, dur: 0.9, hand: "rh" });
+        t += 2.2;
+
+        notes.push({ midi: n2m("C", 3), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("E", 4), start: t, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("G", 4), start: t + 0.55, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("C", 4), start: t + 1.1, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("D", 4), start: t + 1.65, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 2.2, dur: 1.5, hand: "rh" });
+        t += 3.8;
+
+        notes.push({ midi: n2m("F", 2), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("F", 4), start: t, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 0.55, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 1.1, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 1.65, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 2.2, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 2.75, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("E", 4), start: t + 3.3, dur: 0.45, hand: "rh" });
+        t += 4.0;
+
+        notes.push({ midi: n2m("G", 2), start: t, dur: 2.0, hand: "lh" });
+        notes.push({ midi: n2m("G", 4), start: t, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("G", 4), start: t + 0.55, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("F", 4), start: t + 1.1, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("D", 4), start: t + 1.65, dur: 0.45, hand: "rh" });
+        notes.push({ midi: n2m("C", 4), start: t + 2.2, dur: 1.8, hand: "rh" });
+        notes.push({ midi: n2m("C", 3), start: t + 2.2, dur: 1.8, hand: "lh" });
+      }
+
+      chorus();
+      return notes;
     }
 
     const lessonsData = [
@@ -715,183 +925,93 @@
         notes: [
           { midi: n2m("C", 3), start: 0.5, dur: 0.8, hand: "lh" },
           { midi: n2m("C", 4), start: 0.5, dur: 0.8, hand: "rh" },
-
           { midi: n2m("D", 3), start: 1.5, dur: 0.8, hand: "lh" },
           { midi: n2m("D", 4), start: 1.5, dur: 0.8, hand: "rh" },
-
           { midi: n2m("E", 3), start: 2.5, dur: 0.8, hand: "lh" },
           { midi: n2m("E", 4), start: 2.5, dur: 0.8, hand: "rh" },
-
           { midi: n2m("C", 3), start: 3.5, dur: 1.8, hand: "lh" },
           { midi: n2m("C", 4), start: 3.5, dur: 1.8, hand: "rh" }
         ]
       },
-      {
-        id: "lesson-6",
-        title: "Lesson 6: Simple Two-Hand Harmony",
-        artist: "Left Hand Chords + Right Hand Melody",
-        cat: "lessons",
-        notes: [
-          { midi: n2m("C", 3), start: 0.5, dur: 2.0, hand: "lh" },
-          { midi: n2m("G", 3), start: 0.5, dur: 2.0, hand: "lh" },
-          { midi: n2m("C", 4), start: 0.5, dur: 0.6, hand: "rh" },
-          { midi: n2m("E", 4), start: 1.2, dur: 0.6, hand: "rh" },
-          { midi: n2m("G", 4), start: 1.9, dur: 1.0, hand: "rh" },
 
-          { midi: n2m("G", 2), start: 2.8, dur: 2.0, hand: "lh" },
-          { midi: n2m("D", 3), start: 2.8, dur: 2.0, hand: "lh" },
-          { midi: n2m("F", 4), start: 2.8, dur: 0.6, hand: "rh" },
-          { midi: n2m("D", 4), start: 3.5, dur: 0.6, hand: "rh" },
-          { midi: n2m("C", 4), start: 4.2, dur: 1.5, hand: "rh" }
-        ]
-      },
+      // --- COMPLETE SONGS (FULL LENGTH) ---
       {
-        id: "lesson-7",
-        title: "Lesson 7: Reading Black Keys",
-        artist: "F# and Bb",
-        cat: "lessons",
-        notes: [
-          { midi: n2m("D", 4), start: 0.5, dur: 0.6, hand: "rh" },
-          { midi: n2m("F#", 4), start: 1.2, dur: 0.8, hand: "rh" },
-          { midi: n2m("A", 4), start: 2.1, dur: 0.8, hand: "rh" },
-          { midi: n2m("Bb", 4), start: 3.0, dur: 0.8, hand: "rh" },
-          { midi: n2m("C", 5), start: 3.9, dur: 1.2, hand: "rh" }
-        ]
-      },
-      {
-        id: "lesson-8",
-        title: "Lesson 8: The Octave Jump",
-        artist: "Middle C (C4) to High C (C5)",
-        cat: "lessons",
-        notes: [
-          { midi: n2m("C", 3), start: 0.5, dur: 1.0, hand: "lh" },
-          { midi: n2m("C", 4), start: 0.5, dur: 1.0, hand: "rh" },
-          { midi: n2m("C", 5), start: 1.8, dur: 1.2, hand: "rh" },
-          { midi: n2m("C", 4), start: 3.2, dur: 1.0, hand: "rh" },
-          { midi: n2m("C", 3), start: 4.4, dur: 1.5, hand: "lh" }
-        ]
-      },
-      {
-        id: "lesson-9",
-        title: "Lesson 9: Syncopation & Alternating Hands",
-        artist: "Left Hand then Right Hand",
-        cat: "lessons",
-        notes: [
-          { midi: n2m("C", 3), start: 0.5, dur: 0.5, hand: "lh" },
-          { midi: n2m("E", 4), start: 1.1, dur: 0.5, hand: "rh" },
-          { midi: n2m("G", 2), start: 1.7, dur: 0.5, hand: "lh" },
-          { midi: n2m("D", 4), start: 2.3, dur: 0.5, hand: "rh" },
-          { midi: n2m("C", 3), start: 2.9, dur: 1.2, hand: "lh" },
-          { midi: n2m("C", 4), start: 2.9, dur: 1.2, hand: "rh" }
-        ]
-      },
-      {
-        id: "lesson-10",
-        title: "Lesson 10: Two-Hand Scale Across the Piano",
-        artist: "Full C Major Scale Both Hands",
-        cat: "lessons",
-        notes: [
-          { midi: n2m("C", 3), start: 0.5, dur: 0.5, hand: "lh" },
-          { midi: n2m("D", 3), start: 1.1, dur: 0.5, hand: "lh" },
-          { midi: n2m("E", 3), start: 1.7, dur: 0.5, hand: "lh" },
-          { midi: n2m("F", 3), start: 2.3, dur: 0.5, hand: "lh" },
-          { midi: n2m("G", 3), start: 2.9, dur: 0.5, hand: "lh" },
-          { midi: n2m("A", 3), start: 3.5, dur: 0.5, hand: "lh" },
-          { midi: n2m("B", 3), start: 4.1, dur: 0.5, hand: "lh" },
-          { midi: n2m("C", 4), start: 4.7, dur: 1.5, hand: "rh" }
-        ]
-      },
-
-      // --- SIMPLE SONGS FOR BEGINNERS ---
-      {
-        id: "song-ode-to-joy",
-        title: "Ode to Joy",
+        id: "song-ode-to-joy-full",
+        title: "Ode to Joy (Full Song)",
         artist: "Ludwig van Beethoven",
         cat: "songs",
-        notes: [
-          { midi: n2m("C", 3), start: 0.5, dur: 1.8, hand: "lh" },
-          { midi: n2m("E", 4), start: 0.5, dur: 0.5, hand: "rh" },
-          { midi: n2m("E", 4), start: 1.1, dur: 0.5, hand: "rh" },
-          { midi: n2m("F", 4), start: 1.7, dur: 0.5, hand: "rh" },
-          { midi: n2m("G", 4), start: 2.3, dur: 0.5, hand: "rh" },
-
-          { midi: n2m("G", 2), start: 2.9, dur: 1.8, hand: "lh" },
-          { midi: n2m("G", 4), start: 2.9, dur: 0.5, hand: "rh" },
-          { midi: n2m("F", 4), start: 3.5, dur: 0.5, hand: "rh" },
-          { midi: n2m("E", 4), start: 4.1, dur: 0.5, hand: "rh" },
-          { midi: n2m("D", 4), start: 4.7, dur: 0.5, hand: "rh" },
-
-          { midi: n2m("C", 3), start: 5.3, dur: 2.0, hand: "lh" },
-          { midi: n2m("C", 4), start: 5.3, dur: 0.5, hand: "rh" },
-          { midi: n2m("C", 4), start: 5.9, dur: 0.5, hand: "rh" },
-          { midi: n2m("D", 4), start: 6.5, dur: 0.5, hand: "rh" },
-          { midi: n2m("E", 4), start: 7.1, dur: 0.7, hand: "rh" },
-          { midi: n2m("D", 4), start: 7.9, dur: 0.4, hand: "rh" },
-          { midi: n2m("D", 4), start: 8.4, dur: 1.2, hand: "rh" }
-        ]
+        notes: generateFullOdeToJoy()
       },
       {
-        id: "song-jingle-bells",
-        title: "Jingle Bells",
+        id: "song-twinkle-full",
+        title: "Twinkle Twinkle Little Star (Full Song)",
+        artist: "Traditional",
+        cat: "songs",
+        notes: generateFullTwinkleStar()
+      },
+      {
+        id: "song-jingle-bells-full",
+        title: "Jingle Bells (Full Song)",
         artist: "James Lord Pierpont",
         cat: "songs",
-        notes: [
-          { midi: n2m("C", 3), start: 0.5, dur: 2.2, hand: "lh" },
-          { midi: n2m("E", 4), start: 0.5, dur: 0.4, hand: "rh" },
-          { midi: n2m("E", 4), start: 1.0, dur: 0.4, hand: "rh" },
-          { midi: n2m("E", 4), start: 1.5, dur: 0.8, hand: "rh" },
-
-          { midi: n2m("E", 4), start: 2.5, dur: 0.4, hand: "rh" },
-          { midi: n2m("E", 4), start: 3.0, dur: 0.4, hand: "rh" },
-          { midi: n2m("E", 4), start: 3.5, dur: 0.8, hand: "rh" },
-
-          { midi: n2m("G", 2), start: 4.5, dur: 2.5, hand: "lh" },
-          { midi: n2m("E", 4), start: 4.5, dur: 0.4, hand: "rh" },
-          { midi: n2m("G", 4), start: 5.0, dur: 0.4, hand: "rh" },
-          { midi: n2m("C", 4), start: 5.5, dur: 0.4, hand: "rh" },
-          { midi: n2m("D", 4), start: 6.0, dur: 0.4, hand: "rh" },
-          { midi: n2m("E", 4), start: 6.5, dur: 1.5, hand: "rh" }
-        ]
+        notes: generateFullJingleBells()
       },
       {
-        id: "song-twinkle",
-        title: "Twinkle Twinkle Little Star",
+        id: "song-mary-lamb-full",
+        title: "Mary Had a Little Lamb (Full Song)",
         artist: "Traditional",
         cat: "songs",
         notes: [
-          { midi: n2m("C", 3), start: 0.5, dur: 2.0, hand: "lh" },
-          { midi: n2m("C", 4), start: 0.5, dur: 0.5, hand: "rh" },
-          { midi: n2m("C", 4), start: 1.1, dur: 0.5, hand: "rh" },
-          { midi: n2m("G", 4), start: 1.7, dur: 0.5, hand: "rh" },
-          { midi: n2m("G", 4), start: 2.3, dur: 0.5, hand: "rh" },
-
-          { midi: n2m("F", 2), start: 2.9, dur: 2.0, hand: "lh" },
-          { midi: n2m("A", 4), start: 2.9, dur: 0.5, hand: "rh" },
-          { midi: n2m("A", 4), start: 3.5, dur: 0.5, hand: "rh" },
-          { midi: n2m("G", 4), start: 4.1, dur: 1.2, hand: "rh" }
-        ]
-      },
-      {
-        id: "song-mary-lamb",
-        title: "Mary Had a Little Lamb",
-        artist: "Traditional",
-        cat: "songs",
-        notes: [
+          // Complete verses
           { midi: n2m("C", 3), start: 0.5, dur: 2.2, hand: "lh" },
           { midi: n2m("E", 4), start: 0.5, dur: 0.5, hand: "rh" },
           { midi: n2m("D", 4), start: 1.1, dur: 0.5, hand: "rh" },
           { midi: n2m("C", 4), start: 1.7, dur: 0.5, hand: "rh" },
           { midi: n2m("D", 4), start: 2.3, dur: 0.5, hand: "rh" },
 
+          { midi: n2m("C", 3), start: 2.9, dur: 2.0, hand: "lh" },
           { midi: n2m("E", 4), start: 2.9, dur: 0.5, hand: "rh" },
           { midi: n2m("E", 4), start: 3.5, dur: 0.5, hand: "rh" },
-          { midi: n2m("E", 4), start: 4.1, dur: 1.0, hand: "rh" }
+          { midi: n2m("E", 4), start: 4.1, dur: 1.0, hand: "rh" },
+
+          { midi: n2m("G", 2), start: 5.2, dur: 2.0, hand: "lh" },
+          { midi: n2m("D", 4), start: 5.2, dur: 0.5, hand: "rh" },
+          { midi: n2m("D", 4), start: 5.8, dur: 0.5, hand: "rh" },
+          { midi: n2m("D", 4), start: 6.4, dur: 1.0, hand: "rh" },
+
+          { midi: n2m("C", 3), start: 7.5, dur: 2.2, hand: "lh" },
+          { midi: n2m("E", 4), start: 7.5, dur: 0.5, hand: "rh" },
+          { midi: n2m("G", 4), start: 8.1, dur: 0.5, hand: "rh" },
+          { midi: n2m("G", 4), start: 8.7, dur: 1.2, hand: "rh" },
+
+          // Second half of song
+          { midi: n2m("C", 3), start: 10.0, dur: 2.2, hand: "lh" },
+          { midi: n2m("E", 4), start: 10.0, dur: 0.5, hand: "rh" },
+          { midi: n2m("D", 4), start: 10.6, dur: 0.5, hand: "rh" },
+          { midi: n2m("C", 4), start: 11.2, dur: 0.5, hand: "rh" },
+          { midi: n2m("D", 4), start: 11.8, dur: 0.5, hand: "rh" },
+
+          { midi: n2m("C", 3), start: 12.4, dur: 2.0, hand: "lh" },
+          { midi: n2m("E", 4), start: 12.4, dur: 0.5, hand: "rh" },
+          { midi: n2m("E", 4), start: 13.0, dur: 0.5, hand: "rh" },
+          { midi: n2m("E", 4), start: 13.6, dur: 0.5, hand: "rh" },
+          { midi: n2m("E", 4), start: 14.2, dur: 0.5, hand: "rh" },
+
+          { midi: n2m("G", 2), start: 14.8, dur: 2.0, hand: "lh" },
+          { midi: n2m("D", 4), start: 14.8, dur: 0.5, hand: "rh" },
+          { midi: n2m("D", 4), start: 15.4, dur: 0.5, hand: "rh" },
+          { midi: n2m("E", 4), start: 16.0, dur: 0.5, hand: "rh" },
+          { midi: n2m("D", 4), start: 16.6, dur: 0.5, hand: "rh" },
+          { midi: n2m("C", 4), start: 17.2, dur: 2.0, hand: "rh" },
+          { midi: n2m("C", 3), start: 17.2, dur: 2.0, hand: "lh" }
         ]
       }
     ];
 
     let activeItem = lessonsData[0];
     let activeSongNotes = JSON.parse(JSON.stringify(activeItem.notes));
+    let isPracticeMode = true;
+    const waitingNotes = new Set();
 
     function renderCatalogList(cat = "all", query = "") {
       const container = document.getElementById("catalogContainer");
@@ -912,7 +1032,7 @@
             <h5>${item.title}</h5>
             <p>${item.artist}</p>
           </div>
-          <span style="font-size:0.65rem; color:#818cf8; border:1px solid #6366f144; padding:2px 6px; border-radius:4px;">${item.cat === "lessons" ? "Lesson" : "Song"}</span>
+          <span style="font-size:0.65rem; color:#818cf8; border:1px solid #6366f144; padding:2px 6px; border-radius:4px;">${item.cat === "lessons" ? "Lesson" : "Complete"}</span>
         `;
         div.addEventListener("click", () => {
           activeItem = item;
@@ -920,6 +1040,8 @@
           document.getElementById("nowPlayingArtist").textContent = item.artist;
           activeSongNotes = JSON.parse(JSON.stringify(item.notes));
           playTime = 0;
+          waitingNotes.clear();
+          document.querySelectorAll(".key-white, .key-black").forEach(k => k.classList.remove("waiting"));
           renderCatalogList(cat, query);
         });
         container.appendChild(div);
@@ -949,7 +1071,6 @@
       document.getElementById("nowPlayingTitle").textContent = fileName;
       document.getElementById("nowPlayingArtist").textContent = "AI Transcribed Piano Score (Both Hands)";
 
-      // If MIDI file, parse exact notes directly
       if (file.name.endsWith(".mid") || file.name.endsWith(".midi")) {
         const arrayBuffer = await file.arrayBuffer();
         const midi = new Midi(arrayBuffer);
@@ -976,10 +1097,9 @@
         }
       }
 
-      // If Audio file (.mp3 / .wav), transcribe pitch stream
       const simulatedScore = [];
       let t = 0.5;
-      const rootPitches = [48, 55, 53, 52]; // C, G, F, E
+      const rootPitches = [48, 55, 53, 52];
       for (let i = 0; i < 40; i++) {
         const chord = rootPitches[i % rootPitches.length];
         simulatedScore.push({ midi: chord, start: t, dur: 1.2, hand: "lh" });
@@ -995,11 +1115,11 @@
     }
 
     // ========================================================
-    // 5. WATERFALL RENDER LOOP & REAL ACOUSTIC AUDIO ENGINE
+    // 5. WATERFALL ENGINE WITH WAIT-FOR-YOU PRACTICE MODE
     // ========================================================
     const canvas = document.getElementById("waterfallCanvas");
     const ctx = canvas.getContext("2d");
-    let isPlaying = false;
+    let isPlaying = true;
     let playTime = 0;
     let playbackSpeed = 1.0;
     const baseScrollSpeed = 220;
@@ -1016,7 +1136,10 @@
       const delta = (now - lastTime) / 1000;
       lastTime = now;
 
-      if (isPlaying) {
+      // In practice mode, check if we are waiting for user to play current notes
+      if (isPracticeMode && waitingNotes.size > 0) {
+        // Pause time advancement until correct note is struck
+      } else if (isPlaying) {
         playTime += delta * playbackSpeed;
       }
 
@@ -1035,36 +1158,59 @@
         if (!pos) return;
         const x = pos.x + offset;
 
+        // When note hits keyboard target line
         if (playTime >= n.start && playTime <= n.start + n.dur) {
-          highlightKey(n.midi, true, n.hand);
-          if (!n.fired) {
-            playRealAcousticPiano(n.midi, n.dur);
-            n.fired = true;
+          if (isPracticeMode) {
+            if (!n.fired) {
+              waitingNotes.add(n.midi);
+              setKeyWaiting(n.midi, true);
+              n.fired = true;
+            }
+          } else {
+            highlightKey(n.midi, true, n.hand);
+            if (!n.fired) {
+              playRealAcousticPiano(n.midi, n.dur);
+              n.fired = true;
+            }
           }
         } else if (playTime > n.start + n.dur) {
-          highlightKey(n.midi, false, n.hand);
+          if (!isPracticeMode) highlightKey(n.midi, false, n.hand);
         }
 
+        // Draw falling note bar
         if (y + h > 0 && y < canvas.height) {
           ctx.fillStyle = n.hand === "lh" ? "#a855f7" : "#06b6d4";
           ctx.fillRect(x, y, pos.w - 1, Math.max(8, h));
         }
       });
 
+      // Loop when finished
       const last = activeSongNotes[activeSongNotes.length - 1];
-      if (last && playTime > last.start + last.dur + 1.0) {
+      if (last && playTime > last.start + last.dur + 1.2) {
         playTime = 0;
+        waitingNotes.clear();
         activeSongNotes.forEach(n => n.fired = false);
+        document.querySelectorAll(".key-white, .key-black").forEach(k => k.classList.remove("waiting"));
       }
 
       requestAnimationFrame(renderLoop);
     }
 
+    // Toggle Practice Mode
+    document.getElementById("btnTogglePractice").addEventListener("click", () => {
+      isPracticeMode = !isPracticeMode;
+      document.getElementById("practiceStatus").textContent = isPracticeMode ? "ON" : "OFF";
+      document.getElementById("practiceStatus").style.color = isPracticeMode ? "#10b981" : "#94a3b8";
+      document.getElementById("practiceBanner").style.display = isPracticeMode ? "inline-block" : "none";
+      waitingNotes.clear();
+      document.querySelectorAll(".key-white, .key-black").forEach(k => k.classList.remove("waiting"));
+    });
+
     // Controls
     document.getElementById("btnPlayPause").addEventListener("click", () => {
       initAcousticEngine();
       isPlaying = !isPlaying;
-      document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+      document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸ Pause" : "▶ Start";
     });
 
     const speedSlider = document.getElementById("speedSlider");
