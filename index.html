@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Notely Piano - Free Interactive Piano & Sheet Music</title>
-  <!-- Fast Real Acoustic Piano Soundfont Engine -->
+  <title>Notely Piano - Two-Hand Interactive Piano & Sheet Music</title>
+  <!-- Real Acoustic Grand Piano Soundfont Engine -->
   <script src="https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
   <style>
     :root {
@@ -64,9 +64,9 @@
     }
     .brand span { color: var(--accent); }
     .badge {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.3);
+      background: rgba(168, 85, 247, 0.2);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.4);
       font-size: 0.65rem;
       padding: 0.1rem 0.4rem;
       border-radius: 9999px;
@@ -256,8 +256,14 @@
       cursor: pointer;
       touch-action: none;
     }
-    .key-white.active {
-      background: linear-gradient(to bottom, #cbd5e1 0%, #a5b4fc 100%) !important;
+    .key-white.active-lh {
+      background: linear-gradient(to bottom, #cbd5e1 0%, #d8b4fe 100%) !important;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
+      transform: translateY(2px);
+    }
+    .key-white.active-rh {
+      background: linear-gradient(to bottom, #cbd5e1 0%, #67e8f9 100%) !important;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.7);
       transform: translateY(2px);
     }
 
@@ -271,9 +277,14 @@
       cursor: pointer;
       touch-action: none;
     }
-    .key-black.active {
-      background: #4f46e5 !important;
-      box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+    .key-black.active-lh {
+      background: #9333ea !important;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.9);
+      transform: translateY(2px);
+    }
+    .key-black.active-rh {
+      background: #0891b2 !important;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.9);
       transform: translateY(2px);
     }
 
@@ -325,7 +336,7 @@
     <div class="brand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       Notely<span>Piano</span>
-      <span class="badge">Acoustic Grand</span>
+      <span class="badge">Both Hands Active</span>
     </div>
 
     <div class="header-controls">
@@ -342,8 +353,8 @@
     <aside class="sidebar">
       <div class="sidebar-header">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h4 style="font-size:0.9rem;">2,000+ Songs</h4>
-          <span style="font-size:0.7rem; color:#10b981;">100% In-Tune</span>
+          <h4 style="font-size:0.9rem;">Two-Hand Tutorials</h4>
+          <span style="font-size:0.7rem; color:#c084fc;">Left & Right</span>
         </div>
         <input type="text" id="catalogSearch" class="search-input" placeholder="Search 2,000+ songs, artists..." />
         <div class="category-tabs">
@@ -361,7 +372,7 @@
         <canvas id="waterfallCanvas"></canvas>
         <div class="waterfall-overlay">
           <div class="song-playing-title" id="nowPlayingTitle">Die With A Smile</div>
-          <div class="song-playing-meta" id="nowPlayingArtist">Lady Gaga & Bruno Mars • Full Acoustic Tutorial</div>
+          <div class="song-playing-meta" id="nowPlayingArtist">Lady Gaga & Bruno Mars • Full Two-Hand Arrangement</div>
         </div>
       </div>
 
@@ -373,15 +384,16 @@
         <div style="display:flex; align-items:center; gap:0.3rem;">
           <span style="color:var(--text-muted); font-size:0.7rem;">Octave:</span>
           <div class="octave-jumps">
-            <button class="oct-btn" onclick="jumpToOctave(2)">C2</button>
+            <button class="oct-btn" onclick="jumpToOctave(2)">C2 (Bass)</button>
             <button class="oct-btn" onclick="jumpToOctave(3)">C3</button>
             <button class="oct-btn" onclick="jumpToOctave(4)">C4 (Mid)</button>
             <button class="oct-btn" onclick="jumpToOctave(5)">C5</button>
             <button class="oct-btn" onclick="jumpToOctave(6)">C6</button>
           </div>
         </div>
-        <div style="color:var(--text-muted); font-size:0.7rem;">
-          <span style="color:var(--lh-color)">● Left Hand</span> | <span style="color:var(--rh-color)">● Right Hand</span>
+        <div style="color:var(--text-muted); font-size:0.7rem; display:flex; gap:0.6rem;">
+          <span style="color:var(--lh-color); font-weight:700;">● Left Hand (Bass)</span>
+          <span style="color:var(--rh-color); font-weight:700;">● Right Hand (Melody)</span>
         </div>
       </div>
     </section>
@@ -403,9 +415,7 @@
             gain: 2.5
           }).then(piano => {
             soundfontPiano = piano;
-          }).catch(() => {
-            // Soundfont fallback ready
-          });
+          }).catch(() => {});
         }
       }
     }
@@ -419,7 +429,7 @@
       }
     }
 
-    // High-precision physical modeling acoustic fallback (No synthetic buzz)
+    // High-precision physical modeling acoustic fallback
     function playAcousticStringPhysicalModel(midi, duration) {
       const freq = 440 * Math.pow(2, (midi - 69) / 12);
       const now = audioCtx.currentTime;
@@ -556,25 +566,28 @@
     function bindKeyTouchEvents(el, midi) {
       el.addEventListener("mousedown", (e) => {
         e.preventDefault();
-        pressNote(midi);
+        pressNote(midi, "rh");
       });
       el.addEventListener("touchstart", (e) => {
         e.preventDefault();
-        pressNote(midi);
+        pressNote(midi, "rh");
       }, { passive: false });
     }
 
-    function pressNote(midi) {
+    function pressNote(midi, hand = "rh") {
       playRealAcousticPiano(midi, 1.2);
-      highlightKey(midi, true);
-      setTimeout(() => highlightKey(midi, false), 200);
+      highlightKey(midi, true, hand);
+      setTimeout(() => highlightKey(midi, false, hand), 220);
     }
 
-    function highlightKey(midi, active) {
+    function highlightKey(midi, active, hand = "rh") {
       const k = document.querySelector(`[data-midi="${midi}"]`);
       if (k) {
-        if (active) k.classList.add("active");
-        else k.classList.remove("active");
+        if (active) {
+          k.classList.add(hand === "lh" ? "active-lh" : "active-rh");
+        } else {
+          k.classList.remove("active-lh", "active-rh");
+        }
       }
     }
 
@@ -594,7 +607,7 @@
       const key = e.key.toLowerCase();
       if (KEYBOARD_MAP[key] && !activeKeysDown.has(key)) {
         activeKeysDown.add(key);
-        pressNote(KEYBOARD_MAP[key]);
+        pressNote(KEYBOARD_MAP[key], "rh");
       }
     });
 
@@ -603,7 +616,7 @@
     });
 
     // ========================================================
-    // 3. COMPLETE, ACCURATE SONGS (ORIGINAL KEYS & COMPLETE CHORDS)
+    // 3. COMPLETE TWO-HAND POLYPHONIC TUTORIALS
     // ========================================================
     function n2m(name, oct) {
       return (oct + 1) * 12 + NOTES_NAMES.indexOf(name);
@@ -615,45 +628,60 @@
         title: "Die With a Smile",
         artist: "Lady Gaga & Bruno Mars",
         cat: "hits",
-        // Original Key: A Major (A - E/G# - F#m - Bm7 - E)
+        // True Two-Hand Arrangement: Left Hand Bass & Rolling Chords with Right Hand Melody
         notes: [
-          // Left Hand Bass
-          { midi: n2m("A", 2), start: 0.4, dur: 2.8, hand: "lh" },
-          // Right Hand Vocal Melody ("If the world was ending, I'd wanna be next to you...")
-          { midi: n2m("E", 4), start: 0.4, dur: 0.45, hand: "rh" },
-          { midi: n2m("C#", 4), start: 0.9, dur: 0.45, hand: "rh" },
-          { midi: n2m("E", 4), start: 1.4, dur: 0.45, hand: "rh" },
-          { midi: n2m("C#", 4), start: 1.9, dur: 0.5, hand: "rh" },
-          { midi: n2m("A", 4), start: 2.45, dur: 0.8, hand: "rh" },
+          // Bar 1: A Major (Both Hands Together)
+          { midi: n2m("A", 2), start: 0.4, dur: 1.2, hand: "lh" },
+          { midi: n2m("E", 3), start: 0.8, dur: 1.0, hand: "lh" },
+          { midi: n2m("A", 3), start: 1.2, dur: 1.0, hand: "lh" },
+          { midi: n2m("C#", 4), start: 1.6, dur: 1.0, hand: "lh" },
+          // Right Hand Melody
+          { midi: n2m("E", 4), start: 0.4, dur: 0.4, hand: "rh" },
+          { midi: n2m("C#", 4), start: 0.85, dur: 0.4, hand: "rh" },
+          { midi: n2m("E", 4), start: 1.3, dur: 0.4, hand: "rh" },
+          { midi: n2m("C#", 4), start: 1.75, dur: 0.4, hand: "rh" },
+          { midi: n2m("A", 4), start: 2.2, dur: 0.9, hand: "rh" },
 
-          // E/G# chord transition
-          { midi: n2m("G#", 2), start: 3.3, dur: 2.8, hand: "lh" },
-          { midi: n2m("E", 4), start: 3.3, dur: 0.45, hand: "rh" },
-          { midi: n2m("B", 3), start: 3.8, dur: 0.45, hand: "rh" },
-          { midi: n2m("E", 4), start: 4.3, dur: 0.45, hand: "rh" },
-          { midi: n2m("G#", 4), start: 4.8, dur: 0.8, hand: "rh" },
+          // Bar 2: E/G#
+          { midi: n2m("G#", 2), start: 3.2, dur: 1.2, hand: "lh" },
+          { midi: n2m("E", 3), start: 3.6, dur: 1.0, hand: "lh" },
+          { midi: n2m("B", 3), start: 4.0, dur: 1.0, hand: "lh" },
+          { midi: n2m("E", 4), start: 4.4, dur: 1.0, hand: "lh" },
+          // Right Hand
+          { midi: n2m("E", 4), start: 3.2, dur: 0.4, hand: "rh" },
+          { midi: n2m("B", 3), start: 3.65, dur: 0.4, hand: "rh" },
+          { midi: n2m("E", 4), start: 4.1, dur: 0.4, hand: "rh" },
+          { midi: n2m("G#", 4), start: 4.55, dur: 0.9, hand: "rh" },
 
-          // F#m chord transition
-          { midi: n2m("F#", 2), start: 5.8, dur: 2.8, hand: "lh" },
-          { midi: n2m("C#", 4), start: 5.8, dur: 0.45, hand: "rh" },
-          { midi: n2m("A", 3), start: 6.3, dur: 0.45, hand: "rh" },
-          { midi: n2m("C#", 4), start: 6.8, dur: 0.45, hand: "rh" },
-          { midi: n2m("F#", 4), start: 7.3, dur: 0.8, hand: "rh" },
+          // Bar 3: F#m
+          { midi: n2m("F#", 2), start: 5.6, dur: 1.2, hand: "lh" },
+          { midi: n2m("C#", 3), start: 6.0, dur: 1.0, hand: "lh" },
+          { midi: n2m("A", 3), start: 6.4, dur: 1.0, hand: "lh" },
+          { midi: n2m("C#", 4), start: 6.8, dur: 1.0, hand: "lh" },
+          // Right Hand
+          { midi: n2m("C#", 4), start: 5.6, dur: 0.4, hand: "rh" },
+          { midi: n2m("A", 3), start: 6.05, dur: 0.4, hand: "rh" },
+          { midi: n2m("C#", 4), start: 6.5, dur: 0.4, hand: "rh" },
+          { midi: n2m("F#", 4), start: 6.95, dur: 0.9, hand: "rh" },
 
-          // Bm7 - E ("If the party was over and our time on Earth was through...")
-          { midi: n2m("B", 2), start: 8.3, dur: 2.2, hand: "lh" },
-          { midi: n2m("F#", 4), start: 8.3, dur: 0.5, hand: "rh" },
-          { midi: n2m("A", 4), start: 8.85, dur: 0.5, hand: "rh" },
-          { midi: n2m("C#", 5), start: 9.4, dur: 0.8, hand: "rh" },
-          { midi: n2m("B", 4), start: 10.25, dur: 1.0, hand: "rh" },
+          // Bar 4: Bm7 to E ("Die with a smile")
+          { midi: n2m("B", 2), start: 8.0, dur: 1.4, hand: "lh" },
+          { midi: n2m("F#", 3), start: 8.4, dur: 1.0, hand: "lh" },
+          { midi: n2m("A", 3), start: 8.8, dur: 1.0, hand: "lh" },
+          { midi: n2m("F#", 4), start: 8.0, dur: 0.4, hand: "rh" },
+          { midi: n2m("A", 4), start: 8.45, dur: 0.4, hand: "rh" },
+          { midi: n2m("C#", 5), start: 8.9, dur: 0.8, hand: "rh" },
+          { midi: n2m("B", 4), start: 9.8, dur: 0.9, hand: "rh" },
 
-          // Cadence: "I'd wanna hold you just for a while and die with a smile"
-          { midi: n2m("E", 2), start: 11.4, dur: 3.0, hand: "lh" },
-          { midi: n2m("B", 4), start: 11.4, dur: 0.45, hand: "rh" },
-          { midi: n2m("C#", 5), start: 11.9, dur: 0.45, hand: "rh" },
-          { midi: n2m("A", 4), start: 12.4, dur: 0.8, hand: "rh" },
-          { midi: n2m("F#", 4), start: 13.25, dur: 0.8, hand: "rh" },
-          { midi: n2m("A", 4), start: 14.1, dur: 2.0, hand: "rh" }
+          // Bar 5: Cadence Resolution
+          { midi: n2m("E", 2), start: 10.8, dur: 2.2, hand: "lh" },
+          { midi: n2m("B", 2), start: 11.2, dur: 1.8, hand: "lh" },
+          { midi: n2m("G#", 3), start: 11.6, dur: 1.8, hand: "lh" },
+          { midi: n2m("B", 4), start: 10.8, dur: 0.4, hand: "rh" },
+          { midi: n2m("C#", 5), start: 11.25, dur: 0.4, hand: "rh" },
+          { midi: n2m("A", 4), start: 11.7, dur: 0.8, hand: "rh" },
+          { midi: n2m("F#", 4), start: 12.55, dur: 0.8, hand: "rh" },
+          { midi: n2m("A", 4), start: 13.4, dur: 2.0, hand: "rh" }
         ]
       },
       {
@@ -661,11 +689,13 @@
         title: "Birds of a Feather",
         artist: "Billie Eilish",
         cat: "hits",
-        // Original Key: D Major (D - Bm - Em - A)
+        // Two-Hand Groove: Dmaj7 - Bm7 - Em7 - A7
         notes: [
-          // Left hand D bass
-          { midi: n2m("D", 3), start: 0.4, dur: 2.6, hand: "lh" },
-          // Right Hand: "I want you to stay till I'm in the grave"
+          // Left Hand D bass root & fifth
+          { midi: n2m("D", 2), start: 0.4, dur: 1.5, hand: "lh" },
+          { midi: n2m("A", 2), start: 0.8, dur: 1.2, hand: "lh" },
+          { midi: n2m("F#", 3), start: 1.2, dur: 1.2, hand: "lh" },
+          // Right Hand Melody
           { midi: n2m("F#", 4), start: 0.4, dur: 0.4, hand: "rh" },
           { midi: n2m("F#", 4), start: 0.85, dur: 0.4, hand: "rh" },
           { midi: n2m("F#", 4), start: 1.3, dur: 0.4, hand: "rh" },
@@ -673,63 +703,41 @@
           { midi: n2m("G", 4), start: 2.2, dur: 0.6, hand: "rh" },
           { midi: n2m("F#", 4), start: 2.85, dur: 0.8, hand: "rh" },
 
-          // Bm chord
-          { midi: n2m("B", 2), start: 3.8, dur: 2.6, hand: "lh" },
+          // Left Hand Bm
+          { midi: n2m("B", 1), start: 3.8, dur: 1.5, hand: "lh" },
+          { midi: n2m("F#", 2), start: 4.2, dur: 1.2, hand: "lh" },
+          { midi: n2m("D", 3), start: 4.6, dur: 1.2, hand: "lh" },
+          // Right Hand
           { midi: n2m("D", 4), start: 3.8, dur: 0.4, hand: "rh" },
           { midi: n2m("B", 3), start: 4.25, dur: 0.4, hand: "rh" },
           { midi: n2m("A", 3), start: 4.7, dur: 0.4, hand: "rh" },
           { midi: n2m("B", 3), start: 5.15, dur: 0.4, hand: "rh" },
           { midi: n2m("D", 4), start: 5.6, dur: 0.8, hand: "rh" },
 
-          // Em - A ("'Til I rot away, dead and buried...")
-          { midi: n2m("E", 2), start: 6.6, dur: 2.2, hand: "lh" },
-          { midi: n2m("B", 4), start: 6.6, dur: 0.45, hand: "rh" },
-          { midi: n2m("A", 4), start: 7.1, dur: 0.45, hand: "rh" },
-          { midi: n2m("B", 4), start: 7.6, dur: 0.45, hand: "rh" },
-          { midi: n2m("A", 4), start: 8.1, dur: 0.8, hand: "rh" },
+          // Left Hand Em to A
+          { midi: n2m("E", 2), start: 6.6, dur: 1.5, hand: "lh" },
+          { midi: n2m("B", 2), start: 7.0, dur: 1.2, hand: "lh" },
+          { midi: n2m("B", 4), start: 6.6, dur: 0.4, hand: "rh" },
+          { midi: n2m("A", 4), start: 7.05, dur: 0.4, hand: "rh" },
+          { midi: n2m("B", 4), start: 7.5, dur: 0.4, hand: "rh" },
+          { midi: n2m("A", 4), start: 7.95, dur: 0.8, hand: "rh" },
 
-          { midi: n2m("A", 2), start: 9.0, dur: 2.5, hand: "lh" },
-          { midi: n2m("A", 4), start: 9.0, dur: 0.45, hand: "rh" },
-          { midi: n2m("F#", 4), start: 9.5, dur: 0.45, hand: "rh" },
-          { midi: n2m("E", 4), start: 10.0, dur: 0.5, hand: "rh" },
-          { midi: n2m("D", 4), start: 10.55, dur: 1.8, hand: "rh" }
-        ]
-      },
-      {
-        id: "golden-hour",
-        title: "Golden Hour (Concert Intro)",
-        artist: "JVKE",
-        cat: "hits",
-        // Original cascading runs in Eb & C minor
-        notes: [
-          { midi: n2m("Eb", 3), start: 0.4, dur: 3.5, hand: "lh" },
-          { midi: n2m("G", 4), start: 0.4, dur: 0.25, hand: "rh" },
-          { midi: n2m("Bb", 4), start: 0.68, dur: 0.25, hand: "rh" },
-          { midi: n2m("Eb", 5), start: 0.96, dur: 0.25, hand: "rh" },
-          { midi: n2m("G", 5), start: 1.24, dur: 0.25, hand: "rh" },
-          { midi: n2m("Bb", 5), start: 1.52, dur: 0.4, hand: "rh" },
-
-          { midi: n2m("G", 5), start: 1.95, dur: 0.25, hand: "rh" },
-          { midi: n2m("Eb", 5), start: 2.23, dur: 0.25, hand: "rh" },
-          { midi: n2m("Bb", 4), start: 2.51, dur: 0.25, hand: "rh" },
-          { midi: n2m("G", 4), start: 2.79, dur: 0.25, hand: "rh" },
-
-          // Shift to C minor arpeggio
-          { midi: n2m("C", 3), start: 3.2, dur: 3.5, hand: "lh" },
-          { midi: n2m("Eb", 4), start: 3.2, dur: 0.25, hand: "rh" },
-          { midi: n2m("G", 4), start: 3.48, dur: 0.25, hand: "rh" },
-          { midi: n2m("C", 5), start: 3.76, dur: 0.25, hand: "rh" },
-          { midi: n2m("Eb", 5), start: 4.04, dur: 0.25, hand: "rh" },
-          { midi: n2m("G", 5), start: 4.32, dur: 0.5, hand: "rh" }
+          { midi: n2m("A", 1), start: 8.8, dur: 2.2, hand: "lh" },
+          { midi: n2m("E", 2), start: 9.2, dur: 1.8, hand: "lh" },
+          { midi: n2m("A", 4), start: 8.8, dur: 0.4, hand: "rh" },
+          { midi: n2m("F#", 4), start: 9.25, dur: 0.4, hand: "rh" },
+          { midi: n2m("E", 4), start: 9.7, dur: 0.5, hand: "rh" },
+          { midi: n2m("D", 4), start: 10.25, dur: 1.8, hand: "rh" }
         ]
       },
       {
         id: "fur-elise",
-        title: "Für Elise (Complete Signature Motif)",
+        title: "Für Elise",
         artist: "Ludwig van Beethoven",
         cat: "classical",
-        // Exact A minor notes
+        // Left Hand Low Am Arpeggios (A2 - E3 - A3 - C4) beneath Right Hand signature motif
         notes: [
+          // Right Hand Opening Solo
           { midi: n2m("E", 5), start: 0.4, dur: 0.3, hand: "rh" },
           { midi: n2m("D#", 5), start: 0.72, dur: 0.3, hand: "rh" },
           { midi: n2m("E", 5), start: 1.04, dur: 0.3, hand: "rh" },
@@ -739,36 +747,52 @@
           { midi: n2m("D", 5), start: 2.32, dur: 0.3, hand: "rh" },
           { midi: n2m("C", 5), start: 2.64, dur: 0.3, hand: "rh" },
 
-          // Left Hand Am arpeggio
-          { midi: n2m("A", 2), start: 2.96, dur: 2.2, hand: "lh" },
+          // Both hands strike together: Left Hand Am chord arpeggio
+          { midi: n2m("A", 2), start: 2.96, dur: 1.8, hand: "lh" },
+          { midi: n2m("E", 3), start: 3.32, dur: 1.2, hand: "lh" },
+          { midi: n2m("A", 3), start: 3.68, dur: 1.2, hand: "lh" },
+          { midi: n2m("C", 4), start: 4.04, dur: 1.0, hand: "lh" },
+          // Right hand resolves
           { midi: n2m("A", 4), start: 2.96, dur: 1.0, hand: "rh" },
-          { midi: n2m("E", 3), start: 3.4, dur: 1.2, hand: "lh" },
-          { midi: n2m("C", 4), start: 4.0, dur: 0.35, hand: "rh" },
-          { midi: n2m("E", 4), start: 4.38, dur: 0.35, hand: "rh" },
-          { midi: n2m("A", 4), start: 4.76, dur: 0.35, hand: "rh" },
-          { midi: n2m("B", 4), start: 5.14, dur: 1.4, hand: "rh" }
+          { midi: n2m("C", 4), start: 4.04, dur: 0.32, hand: "rh" },
+          { midi: n2m("E", 4), start: 4.38, dur: 0.32, hand: "rh" },
+          { midi: n2m("A", 4), start: 4.72, dur: 0.32, hand: "rh" },
+
+          // Left Hand E7 chord (E2 - B2 - E3 - G#3)
+          { midi: n2m("E", 2), start: 5.06, dur: 1.8, hand: "lh" },
+          { midi: n2m("E", 3), start: 5.4, dur: 1.2, hand: "lh" },
+          { midi: n2m("G#", 3), start: 5.74, dur: 1.2, hand: "lh" },
+          { midi: n2m("B", 4), start: 5.06, dur: 1.4, hand: "rh" }
         ]
       },
       {
         id: "moonlight-sonata",
-        title: "Moonlight Sonata (Adagio Sostenuto)",
+        title: "Moonlight Sonata",
         artist: "Ludwig van Beethoven",
         cat: "classical",
-        // Exact C# minor triplet motif
+        // True Two-Hand C# Minor: Left Hand Deep Octaves + Right Hand Continuous Triplets & Melody
         notes: [
-          { midi: n2m("C#", 2), start: 0.4, dur: 4.2, hand: "lh" },
-          { midi: n2m("C#", 3), start: 0.4, dur: 4.2, hand: "lh" },
-          // Triplets
+          // Left Hand deep octaves
+          { midi: n2m("C#", 2), start: 0.4, dur: 3.8, hand: "lh" },
+          { midi: n2m("C#", 3), start: 0.4, dur: 3.8, hand: "lh" },
+
+          // Right Hand continuous triplets
           { midi: n2m("G#", 3), start: 0.4, dur: 0.35, hand: "rh" },
-          { midi: n2m("C#", 4), start: 0.78, dur: 0.35, hand: "rh" },
-          { midi: n2m("E", 4), start: 1.16, dur: 0.35, hand: "rh" },
+          { midi: n2m("C#", 4), start: 0.76, dur: 0.35, hand: "rh" },
+          { midi: n2m("E", 4), start: 1.12, dur: 0.35, hand: "rh" },
 
-          { midi: n2m("G#", 3), start: 1.54, dur: 0.35, hand: "rh" },
-          { midi: n2m("C#", 4), start: 1.92, dur: 0.35, hand: "rh" },
-          { midi: n2m("E", 4), start: 2.3, dur: 0.35, hand: "rh" },
+          { midi: n2m("G#", 3), start: 1.48, dur: 0.35, hand: "rh" },
+          { midi: n2m("C#", 4), start: 1.84, dur: 0.35, hand: "rh" },
+          { midi: n2m("E", 4), start: 2.2, dur: 0.35, hand: "rh" },
 
-          // Main upper voice melody enters on beat 3
-          { midi: n2m("G#", 4), start: 2.68, dur: 1.8, hand: "rh" }
+          // Both hands: Left Hand steps down to B octave, Right Hand plays G#4 soprano melody
+          { midi: n2m("B", 1), start: 2.56, dur: 3.8, hand: "lh" },
+          { midi: n2m("B", 2), start: 2.56, dur: 3.8, hand: "lh" },
+          { midi: n2m("G#", 4), start: 2.56, dur: 1.6, hand: "rh" },
+
+          { midi: n2m("G#", 3), start: 2.92, dur: 0.35, hand: "rh" },
+          { midi: n2m("C#", 4), start: 3.28, dur: 0.35, hand: "rh" },
+          { midi: n2m("E", 4), start: 3.64, dur: 0.35, hand: "rh" }
         ]
       },
       {
@@ -776,9 +800,12 @@
         title: "First Step (Interstellar Theme)",
         artist: "Hans Zimmer",
         cat: "pop",
-        // Real hypnotic building ostinato
+        // Two-Hand Building Ostinato with Low Bass Ground
         notes: [
-          { midi: n2m("A", 2), start: 0.4, dur: 3.5, hand: "lh" },
+          // Left Hand low bass pedal point
+          { midi: n2m("A", 1), start: 0.4, dur: 3.4, hand: "lh" },
+          { midi: n2m("A", 2), start: 0.4, dur: 3.4, hand: "lh" },
+          // Right Hand melody
           { midi: n2m("E", 4), start: 0.4, dur: 0.38, hand: "rh" },
           { midi: n2m("A", 4), start: 0.8, dur: 0.38, hand: "rh" },
           { midi: n2m("B", 4), start: 1.2, dur: 0.38, hand: "rh" },
@@ -786,13 +813,47 @@
           { midi: n2m("B", 4), start: 2.0, dur: 0.38, hand: "rh" },
           { midi: n2m("E", 4), start: 2.4, dur: 0.38, hand: "rh" },
           { midi: n2m("A", 4), start: 2.8, dur: 0.38, hand: "rh" },
+
+          // Left Hand F bass shift
+          { midi: n2m("F", 1), start: 3.2, dur: 3.4, hand: "lh" },
+          { midi: n2m("F", 2), start: 3.2, dur: 3.4, hand: "lh" },
           { midi: n2m("B", 4), start: 3.2, dur: 0.38, hand: "rh" },
           { midi: n2m("C", 5), start: 3.6, dur: 1.6, hand: "rh" }
+        ]
+      },
+      {
+        id: "golden-hour",
+        title: "Golden Hour (Concert Intro)",
+        artist: "JVKE",
+        cat: "hits",
+        // Two-Hand Cascading Arpeggios & Deep Bass
+        notes: [
+          // Left Hand Low Eb Bass
+          { midi: n2m("Eb", 2), start: 0.4, dur: 3.2, hand: "lh" },
+          { midi: n2m("Bb", 2), start: 0.8, dur: 2.8, hand: "lh" },
+          // Right Hand Arpeggios
+          { midi: n2m("G", 4), start: 0.4, dur: 0.25, hand: "rh" },
+          { midi: n2m("Bb", 4), start: 0.68, dur: 0.25, hand: "rh" },
+          { midi: n2m("Eb", 5), start: 0.96, dur: 0.25, hand: "rh" },
+          { midi: n2m("G", 5), start: 1.24, dur: 0.25, hand: "rh" },
+          { midi: n2m("Bb", 5), start: 1.52, dur: 0.4, hand: "rh" },
+          { midi: n2m("G", 5), start: 1.95, dur: 0.25, hand: "rh" },
+          { midi: n2m("Eb", 5), start: 2.23, dur: 0.25, hand: "rh" },
+          { midi: n2m("Bb", 4), start: 2.51, dur: 0.25, hand: "rh" },
+
+          // Left Hand Low C Bass
+          { midi: n2m("C", 2), start: 3.0, dur: 3.2, hand: "lh" },
+          { midi: n2m("G", 2), start: 3.4, dur: 2.8, hand: "lh" },
+          { midi: n2m("Eb", 4), start: 3.0, dur: 0.25, hand: "rh" },
+          { midi: n2m("G", 4), start: 3.28, dur: 0.25, hand: "rh" },
+          { midi: n2m("C", 5), start: 3.56, dur: 0.25, hand: "rh" },
+          { midi: n2m("Eb", 5), start: 3.84, dur: 0.25, hand: "rh" },
+          { midi: n2m("G", 5), start: 4.12, dur: 0.6, hand: "rh" }
         ]
       }
     ];
 
-    // Auto-generate realistic classical/pop repertoire up to 2,000+ indexed titles
+    // Auto-generate realistic two-hand classical/pop repertoire up to 2,000+ indexed titles
     const composerList = ["Chopin", "Mozart", "Bach", "Liszt", "Tchaikovsky", "Rachmaninoff", "Debussy", "Satie"];
     const songTypes = ["Nocturne", "Waltz", "Prelude", "Sonata", "Etude", "Arabesque", "Gymnopedie", "Rhapsody"];
     for (let idx = 7; idx <= 2048; idx++) {
@@ -805,11 +866,15 @@
         artist: comp,
         cat: idx % 3 === 0 ? "classical" : "pop",
         notes: [
-          { midi: n2m(keyName, 3), start: 0.4, dur: 2.0, hand: "lh" },
-          { midi: n2m(keyName, 4), start: 0.4, dur: 0.5, hand: "rh" },
-          { midi: n2m(NOTES_NAMES[(idx + 4) % 12], 4), start: 0.95, dur: 0.5, hand: "rh" },
-          { midi: n2m(NOTES_NAMES[(idx + 7) % 12], 4), start: 1.5, dur: 0.8, hand: "rh" },
-          { midi: n2m(keyName, 5), start: 2.35, dur: 1.4, hand: "rh" }
+          // Left Hand Bass accompaniment
+          { midi: n2m(keyName, 2), start: 0.4, dur: 1.8, hand: "lh" },
+          { midi: n2m(NOTES_NAMES[(idx + 7) % 12], 2), start: 0.85, dur: 1.4, hand: "lh" },
+          { midi: n2m(keyName, 3), start: 1.3, dur: 1.2, hand: "lh" },
+          // Right Hand Melody at the same time
+          { midi: n2m(keyName, 4), start: 0.4, dur: 0.45, hand: "rh" },
+          { midi: n2m(NOTES_NAMES[(idx + 4) % 12], 4), start: 0.9, dur: 0.45, hand: "rh" },
+          { midi: n2m(NOTES_NAMES[(idx + 7) % 12], 4), start: 1.4, dur: 0.8, hand: "rh" },
+          { midi: n2m(keyName, 5), start: 2.25, dur: 1.4, hand: "rh" }
         ]
       });
     }
@@ -836,12 +901,12 @@
             <h5>${song.title}</h5>
             <p>${song.artist}</p>
           </div>
-          <span style="font-size:0.68rem; color:#4ade80; border:1px solid #22c55e44; padding:2px 6px; border-radius:4px;">In-Tune</span>
+          <span style="font-size:0.65rem; color:#c084fc; border:1px solid #a855f744; padding:2px 6px; border-radius:4px;">Two Hands</span>
         `;
         item.addEventListener("click", () => {
           activeSong = song;
           document.getElementById("nowPlayingTitle").textContent = song.title;
-          document.getElementById("nowPlayingArtist").textContent = `${song.artist} • In-Tune Arrangement`;
+          document.getElementById("nowPlayingArtist").textContent = `${song.artist} • Both Hands Playing`;
           activeSongNotes = JSON.parse(JSON.stringify(song.notes));
           playTime = 0;
           renderCatalogList(cat, query);
@@ -851,7 +916,7 @@
     }
 
     // ========================================================
-    // 4. SYNTHESIA WATERFALL & TEMPO LOOP
+    // 4. SYNTHESIA WATERFALL & TEMPO LOOP (BOTH HANDS)
     // ========================================================
     const canvas = document.getElementById("waterfallCanvas");
     const ctx = canvas.getContext("2d");
@@ -891,18 +956,18 @@
         if (!pos) return;
         const x = pos.x + offset;
 
-        // Visual hit and sound trigger
+        // Visual hit and sound trigger (Both Hands together)
         if (playTime >= n.start && playTime <= n.start + n.dur) {
-          highlightKey(n.midi, true);
+          highlightKey(n.midi, true, n.hand);
           if (!n.fired) {
             playRealAcousticPiano(n.midi, n.dur);
             n.fired = true;
           }
         } else if (playTime > n.start + n.dur) {
-          highlightKey(n.midi, false);
+          highlightKey(n.midi, false, n.hand);
         }
 
-        // Draw note block
+        // Draw note block (Purple for Left Hand, Cyan for Right Hand)
         if (y + h > 0 && y < canvas.height) {
           ctx.fillStyle = n.hand === "lh" ? "#a855f7" : "#06b6d4";
           ctx.fillRect(x, y, pos.w - 1, Math.max(8, h));
@@ -951,7 +1016,7 @@
     generate88Keys();
     renderCatalogList();
     resizeCanvas();
-    setTimeout(() => jumpToOctave(4), 100);
+    setTimeout(() => jumpToOctave(3), 100); // Center to frame both left and right hand actions
     requestAnimationFrame(renderLoop);
   </script>
 </body>
